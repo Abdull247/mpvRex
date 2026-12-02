@@ -20,7 +20,8 @@ dependencyResolutionManagement {
     google()
     mavenLocal()
     mavenCentral()
-    maven(url = "https://sfsakhawat999.github.io/mpvRex-libmpv")
+    // Must be listed before JitPack: JitPack's mpvRex-libmpv AAR has no native .so files.
+    maven(url = "https://mpvrex.github.io/mpvRex-libmpv")
     maven(url = "https://www.jitpack.io") {
       content {
         // Only use JitPack for specific dependencies to avoid unnecessary checks

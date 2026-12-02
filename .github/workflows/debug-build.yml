@@ -42,13 +42,72 @@ jobs:
       - name: Build debug APKs
         run: ./gradlew assembleDebug --stacktrace
 
+      - name: Verify native mpv libraries are bundled
+        run: |
+          set -e
+          for apk in app/build/outputs/apk/debug/app-*-debug.apk; do
+            echo "Checking $apk"
+            if ! unzip -l "$apk" | grep -q 'lib/.*/libmpv\.so'; then
+              echo "::error file=$apk::libmpv.so is missing. Check the mpvRex-libmpv Maven repository."
+              exit 1
+            fi
+          done
+
       - name: List debug APKs
         run: ls -lh app/build/outputs/apk/debug/*.apk
 
-      - name: Upload debug APKs
+      # Individual artifacts (smaller downloads)
+      - name: Upload universal debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: mpvRex-debug-${{ env.SHORT_SHA }}
-          path: app/build/outputs/apk/debug/*.apk
+          name: mpvRex-debug-universal-${{ env.SHORT_SHA }}
+          path: app/build/outputs/apk/debug/app-universal-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload arm64-v8a debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mpvRex-debug-arm64-v8a-${{ env.SHORT_SHA }}
+          path: app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload armeabi-v7a debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mpvRex-debug-armeabi-v7a-${{ env.SHORT_SHA }}
+          path: app/build/outputs/apk/debug/app-armeabi-v7a-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload x86 debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mpvRex-debug-x86-${{ env.SHORT_SHA }}
+          path: app/build/outputs/apk/debug/app-x86-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload x86_64 debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mpvRex-debug-x86_64-${{ env.SHORT_SHA }}
+          path: app/build/outputs/apk/debug/app-x86_64-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      # Full bundle as well
+      - name: Create full APK zip
+        run: |
+          cd app/build/outputs/apk/debug
+          zip -j "$GITHUB_WORKSPACE/mpvRex-debug-${{ env.SHORT_SHA }}-all.zip" ./*.apk
+          ls -lh "$GITHUB_WORKSPACE/mpvRex-debug-${{ env.SHORT_SHA }}-all.zip"
+
+      - name: Upload full APK zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: mpvRex-debug-all-${{ env.SHORT_SHA }}
+          path: mpvRex-debug-${{ env.SHORT_SHA }}-all.zip
           if-no-files-found: error
           retention-days: 14
